@@ -1,0 +1,144 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport"
+content="width=device-width, initial-scale=1.0">
+
+<title>Nightfall Protocol - Forums</title>
+
+<link rel="stylesheet" href="style.css">
+
+<style>
+
+.forum-box{
+    cursor:pointer;
+    transition:0.25s;
+}
+
+.forum-box:hover{
+    transform:scale(1.03);
+}
+
+</style>
+
+</head>
+
+<body>
+
+<header class="hero">
+
+<h1>
+NIGHTFALL PROTOCOL
+</h1>
+
+<p>
+UNDERGROUND NETWORK ACCESSED
+</p>
+
+</header>
+
+<main>
+
+<section class="welcome-card">
+
+<h2>
+Forum Network
+</h2>
+
+<p>
+Welcome to the underground system,
+Operative. Select a channel to begin.
+</p>
+
+</section>
+
+<section class="forum-grid">
+
+<div
+class="forum-box"
+onclick="openGeneral()">
+
+<h3>
+General Discussion
+</h3>
+
+<p>
+Talk about missions,
+updates and theories.
+</p>
+
+</div>
+
+<div
+class="forum-box"
+onclick="openTechMods()">
+
+<h3>
+Tech & Mods
+</h3>
+
+<p>
+Share UI mods, shaders,
+custom setups and tools.
+</p>
+
+</div>
+
+<div
+class="forum-box"
+onclick="openClanRecruitment()">
+
+<h3>
+Clan Recruitment
+</h3>
+
+<p>
+Find allies and build
+your underground network.
+</p>
+
+</div>
+
+</section>
+
+<br>
+
+<button onclick="goHome()">
+RETURN TO HQ
+</button>
+
+</main>
+
+<script>
+
+function goHome(){
+
+    window.location.href =
+    "home.html";
+}
+
+function openGeneral(){
+
+    window.location.href =
+    "general.html";
+}
+
+function openTechMods(){
+
+    window.location.href =
+    "tech-mods.html";
+}
+
+function openClanRecruitment(){
+
+    window.location.href =
+    "clan-recruitment.html";
+}
+
+</script>
+
+</body>
+</html>
+

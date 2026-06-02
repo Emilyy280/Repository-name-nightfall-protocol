@@ -1,0 +1,162 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport"
+content="width=device-width, initial-scale=1.0">
+
+<title>Nightfall Protocol - General Discussion</title>
+
+<link rel="stylesheet" href="style.css">
+
+<style>
+
+.forum-box{
+    cursor:pointer;
+    transition:0.25s;
+}
+
+.forum-box:hover{
+    transform:scale(1.03);
+}
+
+</style>
+
+</head>
+
+<body>
+
+<header class="hero">
+    <h1>NIGHTFALL PROTOCOL</h1>
+    <p>GENERAL DISCUSSION CHANNEL</p>
+</header>
+
+<main>
+
+<section class="welcome-card">
+
+    <h2>
+        General Discussion
+    </h2>
+
+    <p>
+        Welcome, Operative.
+        Discuss missions, theories,
+        updates, rumors, and
+        community conversations.
+    </p>
+
+</section>
+
+<section class="forum-grid">
+
+    <div
+    class="forum-box"
+    onclick="openMissionUpdates()">
+
+        <h3>
+            Latest Mission Updates
+        </h3>
+
+        <p>
+            Share your recent
+            operations or
+            announcements.
+        </p>
+
+    </div>
+
+    <div
+    class="forum-box"
+    onclick="openTheories()">
+
+        <h3>
+            Underground Theories
+        </h3>
+
+        <p>
+            Share conspiracy theories,
+            secrets, and hidden
+            discoveries.
+        </p>
+
+    </div>
+
+    <div
+    class="forum-box"
+    onclick="openCommunityChat()">
+
+        <h3>
+            Community Chat
+        </h3>
+
+        <p>
+            Casual discussion with
+            other operatives.
+        </p>
+
+    </div>
+
+    <div
+    class="forum-box"
+    onclick="openQuestions()">
+
+        <h3>
+            Questions & Help
+        </h3>
+
+        <p>
+            Ask questions and get
+            help from fellow operatives.
+        </p>
+
+    </div>
+
+</section>
+
+<br>
+
+<button onclick="backToForums()">
+    RETURN TO FORUMS
+</button>
+
+</main>
+
+<script>
+
+function backToForums(){
+
+    window.location.href =
+    "forums.html";
+}
+
+function openMissionUpdates(){
+
+    window.location.href =
+    "mission-updates.html";
+}
+
+function openTheories(){
+
+    window.location.href =
+    "underground-theories.html";
+}
+
+function openCommunityChat(){
+
+    window.location.href =
+    "community-chat.html";
+}
+
+function openQuestions(){
+
+    window.location.href =
+    "questions-help.html";
+}
+
+</script>
+
+</body>
+</html>
+

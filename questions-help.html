@@ -1,0 +1,455 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport"
+content="width=device-width, initial-scale=1.0">
+
+<title>Nightfall Protocol - Questions & Help</title>
+
+<link rel="stylesheet" href="style.css">
+
+<style>
+
+body{
+    text-align:center;
+}
+
+.post-box{
+    background:rgba(0,0,0,0.75);
+    border:1px solid rgba(255,70,70,0.3);
+    padding:30px;
+    margin:30px auto;
+    width:80%;
+}
+
+.post-box input,
+.post-box textarea,
+.post-box select{
+    width:100%;
+    padding:15px;
+    margin-top:12px;
+    margin-bottom:12px;
+    background:black;
+    border:1px solid #ff4d4d;
+    color:white;
+    font-size:16px;
+    box-sizing:border-box;
+}
+
+.post-box textarea{
+    height:120px;
+    resize:none;
+}
+
+.question-card{
+    background:rgba(0,0,0,0.85);
+    border-left:4px solid #ff3c3c;
+    margin:20px auto;
+    padding:25px;
+    width:80%;
+    text-align:left;
+}
+
+.category{
+    color:#ff8a8a;
+    font-weight:bold;
+}
+
+.comment{
+    background:rgba(255,255,255,0.05);
+    padding:10px;
+    margin-top:10px;
+}
+
+.comment-input{
+    width:100%;
+    padding:10px;
+    margin-top:10px;
+    background:black;
+    color:white;
+    border:1px solid #ff4d4d;
+    box-sizing:border-box;
+}
+
+.helpful-button,
+.delete-button{
+    margin-top:15px;
+    margin-right:10px;
+    cursor:pointer;
+}
+
+.glow-title{
+    color:#ff5c5c;
+    text-shadow:
+    0 0 10px rgba(255,80,80,.7),
+    0 0 20px rgba(255,80,80,.4);
+}
+
+</style>
+</head>
+
+<body>
+
+<header class="hero">
+
+<h1 class="glow-title">
+NIGHTFALL PROTOCOL
+</h1>
+
+<p>
+QUESTIONS & HELP TERMINAL
+</p>
+
+</header>
+
+<section class="welcome-card">
+
+<h2 class="glow-title">
+Ask The Operatives
+</h2>
+
+<p>
+Need help, advice or answers?
+
+Ask fellow operatives.
+</p>
+
+<p>
+CURRENT OPERATIVE:
+<strong id="currentUserText"></strong>
+</p>
+
+</section>
+
+<div class="post-box">
+
+<select id="questionCategory">
+
+<option>GAME HELP</option>
+<option>EDITING HELP</option>
+<option>TECH HELP</option>
+<option>WEBSITE HELP</option>
+<option>COMMUNITY SUPPORT</option>
+<option>GENERAL QUESTION</option>
+
+</select>
+
+<input
+type="text"
+id="questionTitle"
+placeholder="QUESTION TITLE">
+
+<textarea
+id="questionText"
+placeholder="ASK YOUR QUESTION"></textarea>
+
+<button onclick="submitQuestion()">
+ASK OPERATIVES
+</button>
+
+</div>
+
+<div id="questionFeed"></div>
+
+<br>
+
+<button onclick="goBack()">
+RETURN TO GENERAL DISCUSSION
+</button>
+
+<script>
+
+let currentUser =
+localStorage.getItem("username")
+|| "UNKNOWN OPERATIVE";
+
+document.getElementById(
+"currentUserText"
+).innerText =
+currentUser;
+
+let questions =
+JSON.parse(
+localStorage.getItem(
+"questions"
+)) || [];
+
+displayQuestions();
+
+function submitQuestion(){
+
+let category =
+document.getElementById(
+"questionCategory"
+).value;
+
+let title =
+document.getElementById(
+"questionTitle"
+).value.trim();
+
+let text =
+document.getElementById(
+"questionText"
+).value.trim();
+
+if(title === "" ||
+text === ""){
+
+alert(
+"QUESTION REJECTED"
+);
+
+return;
+}
+
+questions.push({
+
+id: Date.now(),
+
+user: currentUser,
+
+category: category,
+
+title: title,
+
+text: text,
+
+helpful: [],
+
+comments: []
+
+});
+
+saveQuestions();
+displayQuestions();
+
+document.getElementById(
+"questionTitle"
+).value = "";
+
+document.getElementById(
+"questionText"
+).value = "";
+}
+
+function saveQuestions(){
+
+localStorage.setItem(
+"questions",
+JSON.stringify(
+questions
+));
+}
+
+function displayQuestions(){
+
+let feed =
+document.getElementById(
+"questionFeed"
+);
+
+feed.innerHTML = "";
+
+[...questions]
+.reverse()
+.forEach(function(question){
+
+let helpful =
+question.helpful.includes(
+currentUser
+);
+
+let commentsHTML =
+question.comments.map(
+comment =>
+
+`<div class="comment">
+
+<strong>
+${comment.user}
+</strong>
+
+<br>
+
+${comment.text}
+
+</div>`
+
+).join("");
+
+let deleteButton =
+"";
+
+if(
+question.user ===
+currentUser
+){
+
+deleteButton =
+`<button
+class="delete-button"
+onclick="deleteQuestion(${question.id})">
+
+DELETE QUESTION
+
+</button>`;
+}
+
+feed.innerHTML +=
+
+`<div class="question-card">
+
+<div class="category">
+
+${question.category}
+
+</div>
+
+<h3>
+
+${question.title}
+
+</h3>
+
+<p>
+
+OPERATIVE:
+${question.user}
+
+</p>
+
+<p>
+
+${question.text}
+
+</p>
+
+<button
+class="helpful-button"
+onclick="toggleHelpful(${question.id})">
+
+${helpful
+? "🫡 HELPFUL"
+: "🫡 MARK HELPFUL"}
+
+(${question.helpful.length})
+
+</button>
+
+${deleteButton}
+
+<h4>
+ANSWERS
+</h4>
+
+${commentsHTML}
+
+<textarea
+class="comment-input"
+id="comment-${question.id}"
+placeholder="POST ANSWER">
+</textarea>
+
+<button
+onclick="addComment(${question.id})">
+
+POST ANSWER
+
+</button>
+
+</div>`;
+});
+}
+
+function toggleHelpful(id){
+
+let question =
+questions.find(
+q => q.id === id
+);
+
+if(
+question.helpful.includes(
+currentUser
+)){
+
+question.helpful =
+question.helpful.filter(
+user =>
+user !== currentUser
+);
+
+}else{
+
+question.helpful.push(
+currentUser
+);
+}
+
+saveQuestions();
+displayQuestions();
+}
+
+function addComment(id){
+
+let input =
+document.getElementById(
+`comment-${id}`
+);
+
+let text =
+input.value.trim();
+
+if(text === ""){
+return;
+}
+
+let question =
+questions.find(
+q => q.id === id
+);
+
+question.comments.push({
+
+user: currentUser,
+text: text
+
+});
+
+saveQuestions();
+displayQuestions();
+}
+
+function deleteQuestion(id){
+
+if(
+!confirm(
+"DELETE QUESTION?"
+)
+){
+return;
+}
+
+questions =
+questions.filter(
+q => q.id !== id
+);
+
+saveQuestions();
+displayQuestions();
+}
+
+function goBack(){
+
+window.location.href =
+"general.html";
+}
+
+</script>
+
+</body>
+</html>
+

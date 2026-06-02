@@ -1,0 +1,555 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport"
+content="width=device-width, initial-scale=1.0">
+
+<title>Nightfall Protocol - Community Chat</title>
+
+<link rel="stylesheet" href="style.css">
+
+<style>
+
+body{
+    text-align:center;
+}
+
+.glow-title{
+    color:#ff5c5c;
+    text-shadow:
+    0 0 10px rgba(255,80,80,.7),
+    0 0 20px rgba(255,80,80,.4);
+}
+
+.online-box,
+.chat-box,
+.pinned-box{
+    width:80%;
+    margin:20px auto;
+    background:rgba(0,0,0,0.75);
+    border:1px solid rgba(255,70,70,0.3);
+    padding:25px;
+    box-shadow:0 0 15px rgba(255,0,0,0.15);
+    text-align:left;
+}
+
+.chat-input{
+    width:100%;
+    padding:15px;
+    background:black;
+    border:1px solid #ff4d4d;
+    color:white;
+    box-sizing:border-box;
+}
+
+.chat-message{
+    width:80%;
+    margin:20px auto;
+    background:rgba(0,0,0,0.85);
+    border-left:4px solid #ff3c3c;
+    padding:20px;
+    text-align:left;
+    box-shadow:0 0 15px rgba(255,0,0,0.15);
+}
+
+.system-message{
+    width:80%;
+    margin:20px auto;
+    padding:15px;
+    border-left:4px solid #00ff88;
+    background:rgba(0,255,120,0.08);
+    text-align:left;
+    font-style:italic;
+}
+
+.chat-user{
+    color:#ff6b6b;
+    font-weight:bold;
+}
+
+.chat-time{
+    opacity:.7;
+    margin-left:10px;
+}
+
+.typing-indicator{
+    color:#ff9999;
+    margin-top:15px;
+    font-style:italic;
+}
+
+.reactions{
+    margin-top:15px;
+}
+
+.reaction-button{
+    margin-right:8px;
+    cursor:pointer;
+}
+
+.delete-button{
+    margin-top:15px;
+}
+
+</style>
+</head>
+
+<body>
+
+<header class="hero">
+
+<h1 class="glow-title">
+NIGHTFALL PROTOCOL
+</h1>
+
+<p>
+COMMUNITY CHAT TERMINAL
+</p>
+
+</header>
+
+<section class="welcome-card">
+
+<h2 class="glow-title">
+Operative Chat Channel
+</h2>
+
+<p>
+Talk with operatives,
+share chaos,
+updates and theories.
+</p>
+
+<p>
+CURRENT OPERATIVE:
+<strong id="currentUserText"></strong>
+</p>
+
+</section>
+
+<div class="online-box">
+
+<h3>
+🟢 ACTIVE OPERATIVES
+</h3>
+
+<div id="onlineUsers"></div>
+
+</div>
+
+<div class="pinned-box">
+
+<h3>
+📌 NIGHTFALL COMMAND
+</h3>
+
+<p>
+Stay classified.
+No leaks.
+No witnesses.
+</p>
+
+</div>
+
+<div class="chat-box">
+
+<input
+type="text"
+id="chatMessage"
+class="chat-input"
+placeholder="TYPE MESSAGE...">
+
+<div
+id="typingIndicator"
+class="typing-indicator">
+</div>
+
+<br>
+
+<button onclick="sendMessage()">
+TRANSMIT MESSAGE
+</button>
+
+</div>
+
+<div id="chatFeed"></div>
+
+<br>
+
+<button onclick="goBack()">
+RETURN TO GENERAL DISCUSSION
+</button>
+
+<script>
+
+let currentUser =
+localStorage.getItem("username")
+|| "UNKNOWN OPERATIVE";
+
+document.getElementById(
+"currentUserText"
+).innerText =
+currentUser;
+
+let chatMessages =
+JSON.parse(
+localStorage.getItem(
+"chatMessages"
+)) || [];
+
+let onlineUsers =
+JSON.parse(
+localStorage.getItem(
+"onlineUsers"
+)) || [];
+
+if(
+!onlineUsers.includes(
+currentUser
+)){
+onlineUsers.push(
+currentUser
+);
+
+addSystemMessage(
+currentUser +
+" ENTERED NIGHTFALL CHAT"
+);
+}
+
+saveOnlineUsers();
+
+displayOnlineUsers();
+displayMessages();
+
+function saveOnlineUsers(){
+
+localStorage.setItem(
+"onlineUsers",
+JSON.stringify(
+onlineUsers
+));
+}
+
+function addSystemMessage(text){
+
+chatMessages.push({
+
+id: Date.now(),
+system: true,
+text: text
+
+});
+
+saveMessages();
+}
+
+function displayOnlineUsers(){
+
+let container =
+document.getElementById(
+"onlineUsers"
+);
+
+container.innerHTML = "";
+
+onlineUsers.forEach(
+function(user){
+
+container.innerHTML +=
+
+`<div>
+
+🟢 ${user}
+
+</div>`;
+});
+}
+
+document.getElementById(
+"chatMessage"
+).addEventListener(
+"input",
+function(){
+
+document.getElementById(
+"typingIndicator"
+).innerText =
+
+currentUser +
+" is transmitting...";
+
+clearTimeout(
+window.typingTimeout
+);
+
+window.typingTimeout =
+setTimeout(function(){
+
+document.getElementById(
+"typingIndicator"
+).innerText =
+"";
+
+},1000);
+});
+
+document.getElementById(
+"chatMessage"
+).addEventListener(
+"keypress",
+function(event){
+
+if(event.key ===
+"Enter"){
+
+sendMessage();
+}
+});
+
+function sendMessage(){
+
+let text =
+document.getElementById(
+"chatMessage"
+).value.trim();
+
+if(text === ""){
+return;
+}
+
+let now =
+new Date();
+
+let time =
+now.getHours()
+.toString()
+.padStart(2,"0")
++ ":" +
+now.getMinutes()
+.toString()
+.padStart(2,"0");
+
+chatMessages.push({
+
+id: Date.now(),
+user: currentUser,
+text: text,
+time: time,
+
+reactions:{
+"🔥":[],
+"👀":[],
+"💀":[],
+"😂":[],
+"🫡":[]
+}
+
+});
+
+addSystemMessage(
+currentUser +
+" TRANSMITTED MESSAGE"
+);
+
+saveMessages();
+displayMessages();
+
+document.getElementById(
+"chatMessage"
+).value = "";
+
+document.getElementById(
+"typingIndicator"
+).innerText =
+"";
+}
+
+function react(id,emoji){
+
+let message =
+chatMessages.find(
+m => m.id === id
+);
+
+Object.keys(
+message.reactions
+).forEach(function(key){
+
+message.reactions[
+key
+] =
+
+message.reactions[
+key
+].filter(
+user =>
+user !== currentUser
+);
+});
+
+message.reactions[
+emoji
+].push(
+currentUser
+);
+
+saveMessages();
+displayMessages();
+}
+
+function saveMessages(){
+
+localStorage.setItem(
+"chatMessages",
+JSON.stringify(
+chatMessages
+));
+}
+
+function displayMessages(){
+
+let feed =
+document.getElementById(
+"chatFeed"
+);
+
+feed.innerHTML = "";
+
+[...chatMessages]
+.reverse()
+.forEach(function(message){
+
+if(message.system){
+
+feed.innerHTML +=
+
+`<div class="system-message">
+
+SYSTEM:
+${message.text}
+
+</div>`;
+
+return;
+}
+
+let deleteButton =
+"";
+
+if(
+message.user ===
+currentUser
+){
+
+deleteButton =
+`<button
+class="delete-button"
+onclick="deleteMessage(${message.id})">
+
+DELETE MESSAGE
+
+</button>`;
+}
+
+feed.innerHTML +=
+
+`<div class="chat-message">
+
+<div>
+
+<span class="chat-user">
+
+<a
+href="operative-profile.html?user=${message.user}"
+style="
+color:#ff6b6b;
+text-decoration:none;
+font-weight:bold;">
+
+${message.user}
+
+</a>
+
+</span>
+
+<span class="chat-time">
+
+• ${message.time}
+
+</span>
+
+</div>
+
+<p>
+
+${message.text}
+
+</p>
+
+<div class="reactions">
+
+${Object.keys(
+message.reactions
+).map(emoji =>
+
+`<span
+class="reaction-button"
+onclick="react(${message.id}, '${emoji}')">
+
+${emoji}
+${message.reactions[
+emoji
+].length}
+
+</span>`
+
+).join("")}
+
+</div>
+
+${deleteButton}
+
+</div>`;
+});
+
+window.scrollTo(
+0,
+document.body.scrollHeight
+);
+}
+
+function deleteMessage(id){
+
+let confirmDelete =
+confirm(
+"DELETE MESSAGE?"
+);
+
+if(!confirmDelete){
+return;
+}
+
+chatMessages =
+chatMessages.filter(
+message =>
+message.id !== id
+);
+
+saveMessages();
+displayMessages();
+}
+
+function goBack(){
+
+window.location.href =
+"general.html";
+}
+
+</script>
+
+</body>
+</html>
+

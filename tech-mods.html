@@ -1,0 +1,510 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport"
+content="width=device-width, initial-scale=1.0">
+
+<title>Nightfall Protocol - Tech & Mods</title>
+
+<link rel="stylesheet" href="style.css">
+
+<style>
+
+body{
+    text-align:center;
+}
+
+.post-box{
+    background:rgba(0,0,0,0.75);
+    border:1px solid rgba(255,70,70,0.3);
+    padding:30px;
+    margin:30px auto;
+    width:80%;
+}
+
+.post-box input,
+.post-box textarea,
+.post-box select{
+    width:100%;
+    padding:15px;
+    margin-top:12px;
+    margin-bottom:12px;
+    background:black;
+    border:1px solid #ff4d4d;
+    color:white;
+    font-size:16px;
+    box-sizing:border-box;
+}
+
+.post-box textarea{
+    height:120px;
+    resize:none;
+}
+
+.mod-card{
+    background:rgba(0,0,0,0.85);
+    border-left:4px solid #ff3c3c;
+    margin:20px auto;
+    padding:25px;
+    width:80%;
+    text-align:left;
+}
+
+.mod-card img{
+    width:100%;
+    margin-top:15px;
+    border:1px solid rgba(255,80,80,0.3);
+    border-radius:10px;
+}
+
+.category{
+    color:#ff8080;
+    font-weight:bold;
+}
+
+.comment{
+    background:rgba(255,255,255,0.05);
+    padding:10px;
+    margin-top:10px;
+}
+
+.comment-input{
+    width:100%;
+    padding:12px;
+    margin-top:12px;
+    background:black;
+    border:1px solid #ff4d4d;
+    color:white;
+    box-sizing:border-box;
+}
+
+.action-button{
+    margin-top:10px;
+    margin-right:10px;
+    cursor:pointer;
+}
+
+.glow{
+    color:#ff5c5c;
+    text-shadow:
+    0 0 10px rgba(255,80,80,.7),
+    0 0 20px rgba(255,80,80,.4);
+}
+
+</style>
+
+</head>
+
+<body>
+
+<header class="hero">
+
+<h1 class="glow">
+NIGHTFALL PROTOCOL
+</h1>
+
+<p>
+TECH & MODS WORKSHOP
+</p>
+
+</header>
+
+<section class="welcome-card">
+
+<h2 class="glow">
+Engineering Terminal
+</h2>
+
+<p>
+Share custom setups,
+mods, shaders,
+tools and upgrades.
+</p>
+
+<p>
+CURRENT OPERATIVE:
+<strong id="currentUserText">
+</strong>
+</p>
+
+</section>
+
+<div class="post-box">
+
+<select id="modCategory">
+
+<option>UI MOD</option>
+<option>GAME MOD</option>
+<option>PC SETUP</option>
+<option>GRAPHICS</option>
+<option>SHADERS</option>
+<option>WEBSITE MOD</option>
+<option>TOOLS</option>
+<option>OTHER</option>
+
+</select>
+
+<input
+type="text"
+id="modTitle"
+placeholder="MOD TITLE">
+
+<textarea
+id="modText"
+placeholder="DESCRIBE YOUR MOD / SETUP">
+</textarea>
+
+<input
+type="text"
+id="modLink"
+placeholder="DOWNLOAD / VIDEO / WEBSITE LINK">
+
+<input
+type="text"
+id="imageLink"
+placeholder="SCREENSHOT IMAGE LINK (OPTIONAL)">
+
+<button onclick="uploadMod()">
+UPLOAD MODIFICATION
+</button>
+
+</div>
+
+<div id="modFeed"></div>
+
+<br>
+
+<button onclick="goBack()">
+RETURN TO FORUMS
+</button>
+
+<script>
+
+let currentUser =
+localStorage.getItem("username")
+|| "UNKNOWN OPERATIVE";
+
+document.getElementById(
+"currentUserText"
+).innerText =
+currentUser;
+
+let mods =
+JSON.parse(
+localStorage.getItem(
+"techMods"
+)) || [];
+
+displayMods();
+
+function saveMods(){
+
+localStorage.setItem(
+"techMods",
+JSON.stringify(mods)
+);
+}
+
+function uploadMod(){
+
+let category =
+document.getElementById(
+"modCategory"
+).value;
+
+let title =
+document.getElementById(
+"modTitle"
+).value.trim();
+
+let text =
+document.getElementById(
+"modText"
+).value.trim();
+
+let link =
+document.getElementById(
+"modLink"
+).value.trim();
+
+let image =
+document.getElementById(
+"imageLink"
+).value.trim();
+
+if(
+title === "" ||
+text === ""
+){
+alert(
+"UPLOAD FAILED"
+);
+return;
+}
+
+mods.push({
+
+id: Date.now(),
+user: currentUser,
+category: category,
+title: title,
+text: text,
+link: link,
+image: image,
+likes: [],
+comments: []
+
+});
+
+saveMods();
+displayMods();
+
+document.getElementById(
+"modTitle"
+).value = "";
+
+document.getElementById(
+"modText"
+).value = "";
+
+document.getElementById(
+"modLink"
+).value = "";
+
+document.getElementById(
+"imageLink"
+).value = "";
+}
+
+function displayMods(){
+
+let feed =
+document.getElementById(
+"modFeed"
+);
+
+feed.innerHTML = "";
+
+[...mods]
+.reverse()
+.forEach(function(mod){
+
+let liked =
+mod.likes.includes(
+currentUser
+);
+
+let commentsHTML =
+mod.comments.map(
+comment =>
+
+`<div class="comment">
+
+<strong>
+${comment.user}
+</strong>
+
+<br>
+
+${comment.text}
+
+</div>`
+
+).join("");
+
+let deleteButton =
+"";
+
+if(
+mod.user === currentUser
+){
+
+deleteButton =
+`<button
+class="action-button"
+onclick="deleteMod(${mod.id})">
+
+DELETE MOD
+
+</button>`;
+}
+
+feed.innerHTML +=
+
+`<div class="mod-card">
+
+<div class="category">
+
+${mod.category}
+
+</div>
+
+<h2>
+
+${mod.title}
+
+</h2>
+
+<p>
+
+OPERATIVE:
+${mod.user}
+
+</p>
+
+<p>
+
+${mod.text}
+
+</p>
+
+${
+mod.link ?
+
+`<a href="${mod.link}"
+target="_blank">
+
+OPEN LINK
+
+</a>`
+
+: ""
+}
+
+${
+mod.image ?
+
+`<img src="${mod.image}">`
+
+: ""
+}
+
+<br>
+
+<button
+class="action-button"
+onclick="toggleLike(${mod.id})">
+
+${liked
+? "🔥 LIKED"
+: "🔥 LIKE"}
+
+(${mod.likes.length})
+
+</button>
+
+${deleteButton}
+
+<h3>
+COMMENTS
+</h3>
+
+${commentsHTML}
+
+<textarea
+class="comment-input"
+id="comment-${mod.id}"
+placeholder="COMMENT">
+</textarea>
+
+<button
+onclick="addComment(${mod.id})">
+
+POST COMMENT
+
+</button>
+
+</div>`;
+});
+}
+
+function toggleLike(id){
+
+let mod =
+mods.find(
+m => m.id === id
+);
+
+if(
+mod.likes.includes(
+currentUser
+)){
+
+mod.likes =
+mod.likes.filter(
+u => u !== currentUser
+);
+
+}else{
+
+mod.likes.push(
+currentUser
+);
+}
+
+saveMods();
+displayMods();
+}
+
+function addComment(id){
+
+let input =
+document.getElementById(
+`comment-${id}`
+);
+
+let text =
+input.value.trim();
+
+if(text === ""){
+return;
+}
+
+let mod =
+mods.find(
+m => m.id === id
+);
+
+mod.comments.push({
+
+user: currentUser,
+text: text
+
+});
+
+saveMods();
+displayMods();
+}
+
+function deleteMod(id){
+
+if(
+!confirm(
+"DELETE MOD?"
+)
+){
+return;
+}
+
+mods =
+mods.filter(
+m => m.id !== id
+);
+
+saveMods();
+displayMods();
+}
+
+function goBack(){
+
+window.location.href =
+"forums.html";
+}
+
+</script>
+
+</body>
+</html>
+

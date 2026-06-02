@@ -1,0 +1,500 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport"
+content="width=device-width, initial-scale=1.0">
+
+<title>Nightfall Protocol - Clan Recruitment</title>
+
+<link rel="stylesheet" href="style.css">
+
+<style>
+
+body{
+    text-align:center;
+}
+
+.post-box{
+    background:rgba(0,0,0,0.75);
+    border:1px solid rgba(255,70,70,0.3);
+    padding:30px;
+    margin:30px auto;
+    width:80%;
+}
+
+.post-box input,
+.post-box textarea,
+.post-box select{
+    width:100%;
+    padding:15px;
+    margin-top:12px;
+    margin-bottom:12px;
+    background:black;
+    border:1px solid #ff4d4d;
+    color:white;
+    font-size:16px;
+    box-sizing:border-box;
+}
+
+.post-box textarea{
+    height:120px;
+    resize:none;
+}
+
+.clan-card{
+    background:rgba(0,0,0,0.85);
+    border-left:4px solid #ff3c3c;
+    margin:20px auto;
+    padding:25px;
+    width:80%;
+    text-align:left;
+}
+
+.category{
+    color:#ff7d7d;
+    font-weight:bold;
+}
+
+.comment{
+    background:rgba(255,255,255,0.05);
+    padding:12px;
+    margin-top:10px;
+}
+
+.comment-input{
+    width:100%;
+    padding:12px;
+    margin-top:12px;
+    background:black;
+    border:1px solid #ff4d4d;
+    color:white;
+    box-sizing:border-box;
+}
+
+.action-button{
+    margin-top:12px;
+    margin-right:10px;
+    cursor:pointer;
+}
+
+.glow{
+    color:#ff5c5c;
+    text-shadow:
+    0 0 10px rgba(255,80,80,.7),
+    0 0 20px rgba(255,80,80,.4);
+}
+
+</style>
+
+</head>
+
+<body>
+
+<header class="hero">
+
+<h1 class="glow">
+NIGHTFALL PROTOCOL
+</h1>
+
+<p>
+CLAN RECRUITMENT TERMINAL
+</p>
+
+</header>
+
+<section class="welcome-card">
+
+<h2 class="glow">
+Build Your Squad
+</h2>
+
+<p>
+Recruit allies, create squads
+and expand the underground network.
+</p>
+
+<p>
+CURRENT OPERATIVE:
+<strong id="currentUserText"></strong>
+</p>
+
+</section>
+
+<div class="post-box">
+
+<select id="clanCategory">
+
+<option>FPS TEAM</option>
+<option>COMPETITIVE</option>
+<option>CONTENT CREW</option>
+<option>EDITING TEAM</option>
+<option>CASUAL GAMING</option>
+<option>ROLEPLAY</option>
+<option>DISCORD COMMUNITY</option>
+<option>OTHER</option>
+
+</select>
+
+<input
+type="text"
+id="clanName"
+placeholder="CLAN NAME">
+
+<input
+type="text"
+id="lookingFor"
+placeholder="LOOKING FOR">
+
+<textarea
+id="clanDescription"
+placeholder="DESCRIBE YOUR CLAN">
+</textarea>
+
+<input
+type="text"
+id="discordLink"
+placeholder="DISCORD LINK">
+
+<button onclick="createClan()">
+RECRUIT OPERATIVES
+</button>
+
+</div>
+
+<div id="clanFeed"></div>
+
+<br>
+
+<button onclick="goBack()">
+RETURN TO FORUMS
+</button>
+
+<script>
+
+let currentUser =
+localStorage.getItem("username")
+|| "UNKNOWN OPERATIVE";
+
+document.getElementById(
+"currentUserText"
+).innerText =
+currentUser;
+
+let clans =
+JSON.parse(
+localStorage.getItem(
+"clans"
+)) || [];
+
+displayClans();
+
+function saveClans(){
+
+localStorage.setItem(
+"clans",
+JSON.stringify(clans)
+);
+}
+
+function createClan(){
+
+let category =
+document.getElementById(
+"clanCategory"
+).value;
+
+let clanName =
+document.getElementById(
+"clanName"
+).value.trim();
+
+let lookingFor =
+document.getElementById(
+"lookingFor"
+).value.trim();
+
+let description =
+document.getElementById(
+"clanDescription"
+).value.trim();
+
+let discord =
+document.getElementById(
+"discordLink"
+).value.trim();
+
+if(
+clanName === "" ||
+description === ""
+){
+alert(
+"RECRUITMENT FAILED"
+);
+return;
+}
+
+clans.push({
+
+id: Date.now(),
+leader: currentUser,
+category: category,
+clanName: clanName,
+lookingFor: lookingFor,
+description: description,
+discord: discord,
+joinRequests: [],
+comments: []
+
+});
+
+saveClans();
+displayClans();
+
+document.getElementById(
+"clanName"
+).value = "";
+
+document.getElementById(
+"lookingFor"
+).value = "";
+
+document.getElementById(
+"clanDescription"
+).value = "";
+
+document.getElementById(
+"discordLink"
+).value = "";
+}
+
+function displayClans(){
+
+let feed =
+document.getElementById(
+"clanFeed"
+);
+
+feed.innerHTML = "";
+
+[...clans]
+.reverse()
+.forEach(function(clan){
+
+let requested =
+clan.joinRequests.includes(
+currentUser
+);
+
+let commentsHTML =
+clan.comments.map(
+comment =>
+
+`<div class="comment">
+
+<strong>
+${comment.user}
+</strong>
+
+<br>
+
+${comment.text}
+
+</div>`
+
+).join("");
+
+let deleteButton = "";
+
+if(
+clan.leader ===
+currentUser
+){
+
+deleteButton =
+`<button
+class="action-button"
+onclick="deleteClan(${clan.id})">
+
+DELETE CLAN
+
+</button>`;
+}
+
+feed.innerHTML +=
+
+`<div class="clan-card">
+
+<div class="category">
+
+${clan.category}
+
+</div>
+
+<h2>
+
+${clan.clanName}
+
+</h2>
+
+<p>
+
+LEADER:
+${clan.leader}
+
+</p>
+
+<p>
+
+LOOKING FOR:
+${clan.lookingFor}
+
+</p>
+
+<p>
+
+${clan.description}
+
+</p>
+
+${
+clan.discord ?
+
+`<a href="${clan.discord}"
+target="_blank">
+
+JOIN DISCORD
+
+</a>`
+
+: ""
+}
+
+<br>
+
+<button
+class="action-button"
+onclick="toggleJoin(${clan.id})">
+
+${requested
+? "🫡 REQUEST SENT"
+: "🫡 REQUEST TO JOIN"}
+
+(${clan.joinRequests.length})
+
+</button>
+
+${deleteButton}
+
+<h3>
+OPERATIVE CHAT
+</h3>
+
+${commentsHTML}
+
+<textarea
+class="comment-input"
+id="comment-${clan.id}"
+placeholder="MESSAGE THE CLAN">
+</textarea>
+
+<button
+onclick="addComment(${clan.id})">
+
+SEND MESSAGE
+
+</button>
+
+</div>`;
+});
+}
+
+function toggleJoin(id){
+
+let clan =
+clans.find(
+c => c.id === id
+);
+
+if(
+clan.joinRequests.includes(
+currentUser
+)){
+
+clan.joinRequests =
+clan.joinRequests.filter(
+u => u !== currentUser
+);
+
+}else{
+
+clan.joinRequests.push(
+currentUser
+);
+}
+
+saveClans();
+displayClans();
+}
+
+function addComment(id){
+
+let input =
+document.getElementById(
+`comment-${id}`
+);
+
+let text =
+input.value.trim();
+
+if(text === ""){
+return;
+}
+
+let clan =
+clans.find(
+c => c.id === id
+);
+
+clan.comments.push({
+
+user: currentUser,
+text: text
+
+});
+
+saveClans();
+displayClans();
+}
+
+function deleteClan(id){
+
+if(
+!confirm(
+"DELETE CLAN?"
+)
+){
+return;
+}
+
+clans =
+clans.filter(
+c => c.id !== id
+);
+
+saveClans();
+displayClans();
+}
+
+function goBack(){
+
+window.location.href =
+"forums.html";
+}
+
+</script>
+
+</body>
+</html>
+

@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport"
+content="width=device-width, initial-scale=1.0">
+
+<title>Nightfall Protocol Forum</title>
+
+<link rel="stylesheet" href="style.css">
+
+<style>
+
+body{
+    text-align:center;
+}
+
+.hero{
+    margin-top:60px;
+}
+
+.welcome-card{
+    width:70%;
+    margin:80px auto;
+    padding:60px;
+    background:rgba(0,0,0,0.65);
+    border:1px solid rgba(255,80,80,0.3);
+    box-shadow:0 0 20px rgba(255,0,0,0.15);
+    text-align:center;
+}
+
+.welcome-card h2{
+    color:#ff5c5c;
+    font-size:42px;
+    margin-bottom:20px;
+}
+
+.welcome-card p{
+    font-size:22px;
+    line-height:1.8;
+    margin-bottom:40px;
+}
+
+.enter-button{
+    padding:18px 50px;
+    font-size:20px;
+    cursor:pointer;
+}
+
+.enter-button:hover{
+    transform:scale(1.05);
+}
+
+</style>
+</head>
+
+<body>
+
+<header class="hero">
+    <h1>NIGHTFALL PROTOCOL</h1>
+    <p>UNDERGROUND NETWORK UNLOCKED</p>
+</header>
+
+<section class="welcome-card">
+
+    <h2 id="welcomeMessage">
+        Welcome, Operative
+    </h2>
+
+    <p id="secretMessage">
+        Access granted.
+    </p>
+
+    <button
+    class="enter-button"
+    onclick="enterForum()">
+
+        ENTER FORUM
+
+    </button>
+
+</section>
+
+<script>
+
+let username =
+localStorage.getItem(
+"username"
+) || "UNKNOWN OPERATIVE";
+
+document.getElementById(
+"welcomeMessage"
+).innerText =
+"Welcome, Operative " +
+username;
+
+document.getElementById(
+"secretMessage"
+).innerText =
+"Congratulations on accessing the secret forum, " +
+username +
+". Proceed to enter the underground network.";
+
+function enterForum(){
+
+    window.location.href =
+    "forums.html";
+}
+
+</script>
+
+</body>
+</html>
